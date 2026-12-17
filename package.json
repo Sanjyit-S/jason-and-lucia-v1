@@ -1,0 +1,16 @@
+{
+  "name": "lucia",
+  "productName": "Lucia",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "smoke": "electron test/smoke.js"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "prettier": "3.6.2"
+  }
+}
