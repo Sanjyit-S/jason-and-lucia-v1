@@ -1,0 +1,145 @@
+@property --lucia-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#141416, #ffffff);
+  --muted: light-dark(rgba(20, 20, 22, 0.68), rgba(255, 255, 255, 0.7));
+  --line: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.18));
+  --surface: light-dark(rgba(246, 246, 250, 0.72), rgba(26, 26, 30, 0.68));
+  --surface-panel: light-dark(
+    rgba(246, 246, 250, 0.86),
+    rgba(22, 22, 26, 0.84)
+  );
+  --blue: light-dark(#141416, #ffffff);
+  --mono-glow-1: rgba(255, 255, 255, 0.56);
+  --mono-glow-2: rgba(255, 255, 255, 0.18);
+  --mono-glow-3: rgba(255, 255, 255, 0.36);
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+[hidden] {
+  display: none !important;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 14px 16px 20px;
+  border-radius: 28px;
+}
+#command,
+.row,
+header,
+footer,
+#response {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+main:has(#settings:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px); /* Leave room for the panel margins. */
+}
+main:has(#settings[hidden]) {
+  margin: 10px 12px 12px;
+  border-radius: 26px;
+}
+main:has(#settings[hidden]):has(#response[hidden]):has(#approval[hidden]) {
+  border-radius: 999px;
+}
+/* 1. FROSTED (Concept): heavy blur + fine noise grain + directional light sheen */
+:root:not([data-glass]) main,
+:root[data-glass="frosted"] main {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    var(--surface-panel);
+  backdrop-filter: blur(28px) saturate(140%) contrast(105%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%) contrast(105%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.25),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+:root:not([data-glass]) main:has(#settings[hidden]),
+:root[data-glass="frosted"] main:has(#settings[hidden]) {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    var(--surface);
+}
+:root:not([data-glass]) main::before,
+:root[data-glass="frosted"] main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  filter: url(#frosted-noise);
+}
+/* 2. CLEAR (iOS / Liquid Glass): minimal center blur + SVG edge lens refraction + specular rim */
+:root[data-glass="clear"] main {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: url(#ios-clear-refract) blur(1.2px) saturate(135%)
+    brightness(1.06);
+  -webkit-backdrop-filter: url(#ios-clear-refract) blur(1.2px) saturate(135%)
+    brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(255, 255, 255, 0.2),
+    inset 2px 0 4px rgba(255, 255, 255, 0.25),
+    0 14px 32px rgba(0, 0, 0, 0.35);
+}
+:root[data-glass="clear"] main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 80% at 15% 5%,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    transparent 70%
+  );
+}
+/* 3. BLUR (One UI): smooth, creamy Gaussian blur + soft tint, no grain or warp */
+:root[data-glass="blur"] main {
+  background: light-dark(rgba(255, 255, 255, 0.22), rgba(28, 28, 34, 0.52));
+  backdrop-filter: blur(38px) saturate(165%) brightness(1.04);
+  -webkit-backdrop-filter: blur(38px) saturate(165%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 12px 30px rgba(0, 0, 0, 0.25);
+}
+:root[data-glass="blur"] main:has(#settings[hidden]) {
+  background: light-dark(rgba(255, 255, 255, 0.18), rgba(28, 28, 34, 0.44));
+}
